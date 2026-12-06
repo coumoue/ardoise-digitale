@@ -11,6 +11,7 @@ const REMINDER_INTERVAL_DAYS = Number(process.env.REMINDER_INTERVAL_DAYS || 7);
 function createApp({ dbFile } = {}) {
   const db = openDb(dbFile);
   const app = express();
+  app.set('trust proxy', true); // derrière l'hébergeur (Railway, Render…), pour des liens en https
   app.locals.db = db;
   app.use(express.json({ limit: '100kb' }));
   app.use(express.static(path.join(__dirname, '..', 'public')));
