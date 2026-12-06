@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a7d4f">
+<title>Régler mon ardoise</title>
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="top"><div class="in"><h1 id="titre">Régler mon ardoise</h1></div></header>
+<main id="app"><p class="gris centre">Chargement…</p></main>
+<script>
+const p = new URLSearchParams(location.search);
+const t = p.get('t');
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fcfa = (n) => `${Math.round(n).toLocaleString('fr-FR')} FCFA`;
+async function api(path, body) {
+  const r = await fetch(path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {});
+  const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.erreur || 'Erreur'); return d;
+}
+async function main() {
+  const app = $('app');
+  try {
+    const d = await api(`/api/payer/${encodeURIComponent(t)}`);
+    $('titre').textContent = d.boutique;
+    if (p.get('simulation')) return simulation(d, p.get('simulation'));
+    if (d.solde <= 0) { app.innerHTML = `<div class="carte centre"><div class="gros vert">✅</div><p>Bonjour ${esc(d.client)}, votre ardoise chez <b>${esc(d.boutique)}</b> est à jour. Merci !</p></div>`; return; }
+    let choix = null;
+    app.innerHTML = `
+      <div class="carte centre"><div class="gris">Bonjour ${esc(d.client)}, vous devez à ${esc(d.boutique)}</div><div class="gros rouge">${fcfa(d.solde)}</div></div>
+      <div class="carte">
+        <label>Choisissez votre moyen de paiement</label>
+        <div class="fournisseurs">${Object.entries(d.fournisseurs).map(([k, f]) => `<button data-k="${k}" style="color:${f.color}">${f.label}</button>`).join('')}</div>
+        <label for="m">Montant à payer</label><input id="m" inputmode="numeric" value="${d.solde}">
+        <button class="btn btn-vert" id="go">Payer</button><div id="msg"></div>
+        ${d.simulation ? '<p class="gris" style="font-size:13px">Mode démonstration : aucun argent réel n\'est débité.</p>' : ''}
+      </div>`;
+    document.querySelectorAll('[data-k]').forEach((b) => b.onclick = () => {
+      choix = b.dataset.k; document.querySelectorAll('[data-k]').forEach((x) => { x.classList.toggle('actif', x === b); x.style.borderColor = x === b ? x.style.color : ''; });
+    });
+    $('go').onclick = async () => {
+      try {
+        if (!choix) throw new Error('Choisissez Wave, Orange Money, MTN ou Moov.');
+        const r = await api(`/api/payer/${encodeURIComponent(t)}`, { provider: choix, amount: $('m').value.replace(/\s/g, '') });
+        location.href = r.url;
+      } catch (e) { $('msg').innerHTML = `<div class="erreur">${esc(e.message)}</div>`; }
+    };
+  } catch (e) { app.innerHTML = `<div class="erreur">${esc(e.message)}</div>`; }
+}
+function simulation(d, ref) {
+  $('app').innerHTML = `<div class="carte centre"><p><b>Démonstration du paiement</b></p><p class="gris">Ici, le client serait redirigé vers Wave ou Orange Money pour valider avec son code.</p>
+    <button class="btn btn-vert" id="ok">Simuler un paiement réussi</button><div id="msg"></div></div>`;
+  $('ok').onclick = async () => {
+    try {
+      const r = await api(`/api/payer/${encodeURIComponent(t)}/simuler/${encodeURIComponent(ref)}`, {});
+      $('app').innerHTML = `<div class="carte centre"><div class="gros vert">✅</div><p>Paiement de <b>${fcfa(r.paiement.amount)}</b> reçu par ${esc(d.boutique)}. Merci !</p></div>`;
+    } catch (e) { $('msg').innerHTML = `<div class="erreur">${esc(e.message)}</div>`; }
+  };
+}
+main();
+</script>
+</body>
+</html>

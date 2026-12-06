@@ -1,0 +1,53 @@
+:root{--vert:#0a7d4f;--vert-clair:#e6f4ee;--rouge:#c0392b;--rouge-clair:#fdecea;--texte:#1d2521;--gris:#6b756f;--fond:#f5f6f4;--carte:#fff;--bord:#e2e5e1}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fond);color:var(--texte);font:17px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:560px;margin:0 auto;padding:16px 16px 96px}
+header.top{background:var(--vert);color:#fff;padding:14px 16px;position:sticky;top:0;z-index:5}
+header.top .in{max-width:560px;margin:0 auto;display:flex;align-items:center;gap:12px}
+header.top h1{font-size:19px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.top button{background:transparent;border:0;color:#fff;font-size:22px;padding:4px 8px}
+h2{font-size:20px;margin:20px 0 10px}
+.carte{background:var(--carte);border:1px solid var(--bord);border-radius:14px;padding:16px;margin-bottom:12px}
+.gros{font-size:32px;font-weight:700}
+.rouge{color:var(--rouge)}.vert{color:var(--vert)}.gris{color:var(--gris)}
+.grille{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grille .carte{margin:0}
+label{display:block;font-weight:600;margin:14px 0 6px}
+input,select{width:100%;font-size:18px;padding:14px;border:1px solid var(--bord);border-radius:12px;background:#fff}
+input:focus,select:focus{outline:2px solid var(--vert);border-color:transparent}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:16px;font-size:18px;font-weight:700;margin-top:14px;cursor:pointer;text-align:center;text-decoration:none}
+.btn-vert{background:var(--vert);color:#fff}.btn-rouge{background:var(--rouge);color:#fff}
+.btn-blanc{background:#fff;color:var(--vert);border:2px solid var(--vert)}
+.btn-wa{background:#25d366;color:#fff}
+.btn-lien{background:none;color:var(--vert);font-weight:600;padding:10px}
+.deux{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.deux .btn{margin-top:0}
+.liste a{display:flex;justify-content:space-between;align-items:center;padding:14px 4px;border-bottom:1px solid var(--bord);color:inherit;text-decoration:none}
+.liste a:last-child{border-bottom:0}
+.liste .nom{font-weight:600}
+.op{display:flex;justify-content:space-between;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--bord);gap:10px}
+.op:last-child{border-bottom:0}
+.op small{color:var(--gris);display:block}
+.op button{background:none;border:0;color:var(--gris);font-size:13px;text-decoration:underline;padding:4px 0}
+.erreur{background:var(--rouge-clair);color:var(--rouge);padding:12px;border-radius:10px;margin-top:12px}
+.info{background:var(--vert-clair);color:var(--vert);padding:12px;border-radius:10px;margin-top:12px}
+nav.bas{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--bord);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+nav.bas a{flex:1;max-width:140px;text-align:center;padding:10px 0;color:var(--gris);text-decoration:none;font-size:13px}
+nav.bas a span{display:block;font-size:22px}
+nav.bas a.actif{color:var(--vert);font-weight:700}
+.fab{position:fixed;right:20px;bottom:84px;width:60px;height:60px;border-radius:50%;background:var(--vert);color:#fff;font-size:32px;border:0;box-shadow:0 4px 12px rgba(0,0,0,.2);text-decoration:none;display:flex;align-items:center;justify-content:center}
+.montants{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.montants button{flex:1 0 28%;padding:10px;border:1px solid var(--bord);background:#fff;border-radius:10px;font-size:15px}
+.onglets{display:flex;gap:8px;margin-bottom:6px}
+.onglets button{flex:1;padding:12px;border-radius:12px;border:2px solid var(--bord);background:#fff;font-size:16px;font-weight:600}
+.onglets button.actif.credit{border-color:var(--rouge);color:var(--rouge);background:var(--rouge-clair)}
+.onglets button.actif.paiement{border-color:var(--vert);color:var(--vert);background:var(--vert-clair)}
+.fournisseurs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fournisseurs button{padding:16px 8px;border-radius:12px;border:2px solid var(--bord);background:#fff;font-weight:700;font-size:16px}
+.fournisseurs button.actif{border-width:3px}
+.centre{text-align:center}
+.logo{font-size:44px;text-align:center;margin-top:24px}
+.vide{text-align:center;color:var(--gris);padding:24px 8px}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.switch input{width:auto;transform:scale(1.5)}
