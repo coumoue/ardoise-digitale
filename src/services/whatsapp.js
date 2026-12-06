@@ -8,7 +8,7 @@ const { fcfa } = require('../util');
 function buildReminderMessage({ shopName, customerName, balance, payUrl }) {
   return [
     `Bonjour ${customerName},`,
-    `Petit rappel de la boutique ${shopName} : il reste ${fcfa(balance)} sur votre ardoise.`,
+    `Petit rappel de ${shopName} : il reste ${fcfa(balance)} sur votre ardoise.`,
     `Vous pouvez régler par Wave, Orange Money, MTN ou Moov ici : ${payUrl}`,
     `Merci et bonne journée !`,
     `(envoyé avec Ardoise)`,

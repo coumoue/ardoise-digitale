@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a7d4f">
+<title>Ardoise – démo</title>
+<style>
+:root{--vert:#0a7d4f;--vert-clair:#e6f4ee;--rouge:#c0392b;--rouge-clair:#fdecea;--texte:#1d2521;--gris:#6b756f;--fond:#f5f6f4;--carte:#fff;--bord:#e2e5e1}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fond);color:var(--texte);font:17px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:560px;margin:0 auto;padding:16px 16px 96px}
+header.top{background:var(--vert);color:#fff;padding:14px 16px;position:sticky;top:0;z-index:5}
+header.top .in{max-width:560px;margin:0 auto;display:flex;align-items:center;gap:12px}
+header.top h1{font-size:19px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.top button{background:transparent;border:0;color:#fff;font-size:22px;padding:4px 8px}
+h2{font-size:20px;margin:20px 0 10px}
+.carte{background:var(--carte);border:1px solid var(--bord);border-radius:14px;padding:16px;margin-bottom:12px}
+.gros{font-size:32px;font-weight:700}
+.rouge{color:var(--rouge)}.vert{color:var(--vert)}.gris{color:var(--gris)}
+.grille{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grille .carte{margin:0}
+label{display:block;font-weight:600;margin:14px 0 6px}
+input,select{width:100%;font-size:18px;padding:14px;border:1px solid var(--bord);border-radius:12px;background:#fff}
+input:focus,select:focus{outline:2px solid var(--vert);border-color:transparent}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:16px;font-size:18px;font-weight:700;margin-top:14px;cursor:pointer;text-align:center;text-decoration:none}
+.btn-vert{background:var(--vert);color:#fff}.btn-rouge{background:var(--rouge);color:#fff}
+.btn-blanc{background:#fff;color:var(--vert);border:2px solid var(--vert)}
+.btn-wa{background:#25d366;color:#fff}
+.btn-lien{background:none;color:var(--vert);font-weight:600;padding:10px}
+.deux{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.deux .btn{margin-top:0}
+.liste a{display:flex;justify-content:space-between;align-items:center;padding:14px 4px;border-bottom:1px solid var(--bord);color:inherit;text-decoration:none}
+.liste a:last-child{border-bottom:0}
+.liste .nom{font-weight:600}
+.op{display:flex;justify-content:space-between;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--bord);gap:10px}
+.op:last-child{border-bottom:0}
+.op small{color:var(--gris);display:block}
+.op button{background:none;border:0;color:var(--gris);font-size:13px;text-decoration:underline;padding:4px 0}
+.erreur{background:var(--rouge-clair);color:var(--rouge);padding:12px;border-radius:10px;margin-top:12px}
+.info{background:var(--vert-clair);color:var(--vert);padding:12px;border-radius:10px;margin-top:12px}
+nav.bas{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--bord);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+nav.bas a{flex:1;max-width:140px;text-align:center;padding:10px 0;color:var(--gris);text-decoration:none;font-size:13px}
+nav.bas a span{display:block;font-size:22px}
+nav.bas a.actif{color:var(--vert);font-weight:700}
+.fab{position:fixed;right:20px;bottom:84px;width:60px;height:60px;border-radius:50%;background:var(--vert);color:#fff;font-size:32px;border:0;box-shadow:0 4px 12px rgba(0,0,0,.2);text-decoration:none;display:flex;align-items:center;justify-content:center}
+.montants{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.montants button{flex:1 0 28%;padding:10px;border:1px solid var(--bord);background:#fff;border-radius:10px;font-size:15px}
+.onglets{display:flex;gap:8px;margin-bottom:6px}
+.onglets button{flex:1;padding:12px;border-radius:12px;border:2px solid var(--bord);background:#fff;font-size:16px;font-weight:600}
+.onglets button.actif.credit{border-color:var(--rouge);color:var(--rouge);background:var(--rouge-clair)}
+.onglets button.actif.paiement{border-color:var(--vert);color:var(--vert);background:var(--vert-clair)}
+.fournisseurs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fournisseurs button{padding:16px 8px;border-radius:12px;border:2px solid var(--bord);background:#fff;font-weight:700;font-size:16px}
+.fournisseurs button.actif{border-width:3px}
+.centre{text-align:center}
+.logo{font-size:44px;text-align:center;margin-top:24px}
+.vide{text-align:center;color:var(--gris);padding:24px 8px}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.switch input{width:auto;transform:scale(1.5)}
+
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1d2521;color:#fff;padding:12px 18px;border-radius:12px;z-index:20;max-width:90vw}
+.voile{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;z-index:30;padding:20px}.boite{max-width:420px;width:100%}
+.bandeau{background:#fff6d6;color:#6b5200;font-size:13px;text-align:center;padding:6px 12px}
+</style>
+</head>
+<body>
+<div class="bandeau">Démo : les données restent sur cet appareil, WhatsApp et le paiement sont simulés.</div>
+<header class="top" id="entete" hidden><div class="in"><button id="retour" aria-label="Retour" hidden>←</button><h1 id="titre">Ardoise</h1></div></header>
+<main id="app"></main>
+<nav class="bas" id="nav" hidden>
+  <a href="#/" data-r="accueil"><span>🏠</span>Accueil</a>
+  <a href="#/clients" data-r="clients"><span>👥</span>Clients</a>
+  <a href="#/reglages" data-r="reglages"><span>⚙️</span>Réglages</a>
+</nav>
+<script>
+{
+// Démo hors ligne : remplace le serveur par un stockage dans le navigateur.
+const DEMO = (() => {
+  const KEY = 'ardoise_demo_v1';
+  const PROVIDERS = { wave: { label: 'Wave', color: '#1dc4ff' }, orange: { label: 'Orange Money', color: '#ff7900' }, mtn: { label: 'MTN MoMo', color: '#b8860b' }, moov: { label: 'Moov Money', color: '#0066b3' } };
+  const LIMIT = 20;
+  let mem = null;
+  const now = (offsetMin = 0) => new Date(Date.now() + offsetMin * 60e3).toISOString().slice(0, 19).replace('T', ' ');
+  const rnd = () => Math.random().toString(36).slice(2, 12);
+  const load = () => { if (mem) return mem; try { mem = JSON.parse(localStorage.getItem(KEY)); } catch { mem = null; } return (mem ||= { merchants: [], customers: [], tx: [], reminders: [], payments: [], sessions: {}, seq: 1 }); };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch {} };
+  const id = () => load().seq++;
+  const normPhone = (v) => { if (!v) return null; let d = String(v).replace(/[^\d+]/g, ''); if (d.startsWith('+')) d = d.slice(1); else if (d.startsWith('00')) d = d.slice(2); else if (d.length <= 10) d = '225' + d; return d.length >= 8 && d.length <= 15 ? d : null; };
+  const amt = (v) => { const n = Number(String(v ?? '').replace(/[\s  ]/g, '')); return Number.isInteger(n) && n > 0 && n <= 1e8 ? n : null; };
+  const bal = (cid) => load().tx.filter((t) => t.customer_id === cid).reduce((s, t) => s + (t.type === 'credit' ? t.amount : -t.amount), 0);
+  const withBal = (c) => ({ ...c, balance: bal(c.id) });
+  const pub = (m) => ({ ...m, pin: undefined, free_limit: LIMIT });
+  const fcfa = (n) => `${Math.round(n).toLocaleString('fr-FR').replace(/ | /g, ' ')} FCFA`;
+  class E extends Error { constructor(s, m) { super(m); this.status = s; } }
+
+  function seed() {
+    const db = load();
+    if (db.merchants.some((m) => m.phone === '2250700000000')) return;
+    const m = { id: id(), shop_name: 'Boutique Chez Awa', owner_name: 'Awa', phone: '2250700000000', pin: '1234', plan: 'gratuit', wave_number: '2250700000000', om_number: null, auto_reminders: false };
+    db.merchants.push(m);
+    const clients = [['Moussa Traoré', '0102030405', [['credit', 15000, -9000, '2 sacs de riz'], ['paiement', 5000, -4000, null, 'wave']]],
+      ['Adjoua Kouassi', '0506070809', [['credit', 8500, -3000, 'Huile et savon']]],
+      ['Koffi le tailleur', '0708091011', [['credit', 4000, -12000, null], ['paiement', 4000, -6000, null, 'orange']]],
+      ['Fatou Bamba', '0101010101', [['credit', 22000, -20000, 'Ravitaillement maquis'], ['paiement', 7000, -1500, null, 'especes']]]];
+    for (const [name, tel, ops] of clients) {
+      const c = { id: id(), merchant_id: m.id, name, phone: normPhone(tel), pay_token: rnd(), archived: 0, created_at: now(-30000) };
+      db.customers.push(c);
+      for (const [type, amount, min, note, method] of ops) db.tx.push({ id: id(), merchant_id: m.id, customer_id: c.id, type, amount, method: method || null, note: note || null, created_at: now(min) });
+    }
+    save();
+  }
+
+  function handle(method, path, body = {}, token) {
+    const db = load(); const u = new URL(path, 'http://x'); const p = u.pathname; let mm;
+    const me = () => { const m = db.merchants.find((x) => x.id === db.sessions[token]); if (!m) throw new E(401, 'Veuillez vous connecter.'); return m; };
+    const cust = (m, cid) => { const c = db.customers.find((x) => x.id === Number(cid) && x.merchant_id === m.id); if (!c) throw new E(404, 'Client introuvable.'); return c; };
+    const session = (m) => { const t = rnd() + rnd(); db.sessions[t] = m.id; save(); return { token: t, commercant: pub(m) }; };
+    if (method === 'POST' && p === '/api/inscription') {
+      const ph = normPhone(body.phone);
+      if (!String(body.shop_name || '').trim()) throw new E(400, 'Indiquez le nom de la boutique.');
+      if (!ph) throw new E(400, 'Numéro de téléphone invalide.');
+      if (!/^\d{4}$/.test(String(body.pin || ''))) throw new E(400, 'Le code PIN doit avoir 4 chiffres.');
+      if (db.merchants.some((x) => x.phone === ph)) throw new E(409, 'Ce numéro a déjà un compte. Connectez-vous.');
+      const m = { id: id(), shop_name: body.shop_name.trim(), owner_name: body.owner_name || null, phone: ph, pin: String(body.pin), plan: 'gratuit', wave_number: null, om_number: null, auto_reminders: false };
+      db.merchants.push(m); return session(m);
+    }
+    if (method === 'POST' && p === '/api/connexion') {
+      const m = db.merchants.find((x) => x.phone === normPhone(body.phone));
+      if (!m || m.pin !== String(body.pin)) throw new E(401, 'Numéro ou code PIN incorrect.');
+      return session(m);
+    }
+    if (method === 'POST' && p === '/api/deconnexion') { delete db.sessions[token]; save(); return { ok: true }; }
+    if (p === '/api/moi') {
+      const m = me();
+      if (method === 'PATCH') {
+        if (body.shop_name !== undefined) m.shop_name = String(body.shop_name).trim() || m.shop_name;
+        if (body.wave_number !== undefined) m.wave_number = normPhone(body.wave_number);
+        if (body.om_number !== undefined) m.om_number = normPhone(body.om_number);
+        if (body.auto_reminders !== undefined) m.auto_reminders = !!body.auto_reminders;
+        save();
+      }
+      return { commercant: pub(m) };
+    }
+    if (p === '/api/clients' && method === 'GET') {
+      const m = me(); const q = (u.searchParams.get('q') || '').toLowerCase();
+      const rows = db.customers.filter((c) => c.merchant_id === m.id && !c.archived && (c.name.toLowerCase().includes(q) || (c.phone || '').includes(q))).map(withBal);
+      return { clients: rows.sort((a, b) => b.balance - a.balance || a.name.localeCompare(b.name)) };
+    }
+    if (p === '/api/clients' && method === 'POST') {
+      const m = me();
+      if (!String(body.name || '').trim()) throw new E(400, 'Indiquez le nom du client.');
+      const ph = body.phone ? normPhone(body.phone) : null;
+      if (body.phone && !ph) throw new E(400, 'Numéro de téléphone invalide.');
+      if (db.customers.filter((c) => c.merchant_id === m.id && !c.archived).length >= LIMIT) throw new E(402, `La formule gratuite est limitée à ${LIMIT} clients. Passez à la formule Pro pour en ajouter.`);
+      const c = { id: id(), merchant_id: m.id, name: body.name.trim(), phone: ph, pay_token: rnd(), archived: 0, created_at: now() };
+      db.customers.push(c); save(); return { client: withBal(c) };
+    }
+    if ((mm = p.match(/^\/api\/clients\/(\d+)$/))) {
+      const m = me(); const c = cust(m, mm[1]);
+      if (method === 'PATCH') {
+        if (body.name !== undefined) c.name = String(body.name).trim() || c.name;
+        if (body.phone !== undefined) { const ph = body.phone ? normPhone(body.phone) : null; if (body.phone && !ph) throw new E(400, 'Numéro de téléphone invalide.'); c.phone = ph; }
+        if (body.archived !== undefined) c.archived = body.archived ? 1 : 0;
+        save(); return { client: withBal(c) };
+      }
+      const ops = db.tx.filter((t) => t.customer_id === c.id).sort((a, b) => b.created_at.localeCompare(a.created_at) || b.id - a.id);
+      return { client: withBal(c), operations: ops, relances: db.reminders.filter((r) => r.customer_id === c.id), lien_paiement: `payer:${c.pay_token}` };
+    }
+    if ((mm = p.match(/^\/api\/clients\/(\d+)\/operations$/))) {
+      const m = me(); const c = cust(m, mm[1]); const a = amt(body.amount);
+      if (!['credit', 'paiement'].includes(body.type)) throw new E(400, 'Type d\'opération inconnu.');
+      if (!a) throw new E(400, 'Montant invalide.');
+      db.tx.push({ id: id(), merchant_id: m.id, customer_id: c.id, type: body.type, amount: a, method: body.type === 'paiement' ? body.method || 'especes' : null, note: body.note ? String(body.note).slice(0, 200) : null, created_at: now() });
+      save(); return { client: withBal(c) };
+    }
+    if ((mm = p.match(/^\/api\/operations\/(\d+)$/)) && method === 'DELETE') {
+      const m = me(); const i = db.tx.findIndex((t) => t.id === Number(mm[1]) && t.merchant_id === m.id);
+      if (i < 0) throw new E(404, 'Opération introuvable.');
+      if (Date.now() - Date.parse(db.tx[i].created_at.replace(' ', 'T') + 'Z') > 864e5) throw new E(400, 'On ne peut annuler qu\'une opération de moins de 24 h.');
+      const [t] = db.tx.splice(i, 1); save(); return { client: withBal(cust(m, t.customer_id)) };
+    }
+    if ((mm = p.match(/^\/api\/clients\/(\d+)\/relance$/))) {
+      const m = me(); const c = withBal(cust(m, mm[1]));
+      if (c.balance <= 0) throw new E(400, 'Ce client ne doit rien.');
+      const message = [`Bonjour ${c.name},`, `Petit rappel de ${m.shop_name} : il reste ${fcfa(c.balance)} sur votre ardoise.`, `Vous pouvez régler par Wave, Orange Money, MTN ou Moov ici : https://ardoise.app/payer/${c.pay_token}`, 'Merci et bonne journée !', '(envoyé avec Ardoise)'].join('\n');
+      db.reminders.push({ id: id(), merchant_id: m.id, customer_id: c.id, channel: 'whatsapp_lien', message, status: 'ouvert', created_at: now() }); save();
+      return { message, statut: 'ouvert', lien_whatsapp: `https://wa.me/${c.phone || ''}?text=${encodeURIComponent(message)}`, pay_token: c.pay_token };
+    }
+    if (p === '/api/tableau-de-bord') {
+      const m = me(); const cs = db.customers.filter((c) => c.merchant_id === m.id && !c.archived).map(withBal);
+      const debt = cs.filter((c) => c.balance > 0).sort((a, b) => b.balance - a.balance);
+      const start = now().slice(0, 8) + '01 00:00:00';
+      const mtx = db.tx.filter((t) => t.merchant_id === m.id && t.created_at >= start);
+      return { total_du: debt.reduce((s, c) => s + c.balance, 0), nb_debiteurs: debt.length, nb_clients: cs.length, top_debiteurs: debt.slice(0, 5),
+        mois: { encaisse: mtx.filter((t) => t.type === 'paiement').reduce((s, t) => s + t.amount, 0), credits: mtx.filter((t) => t.type === 'credit').reduce((s, t) => s + t.amount, 0), relances: db.reminders.filter((r) => r.merchant_id === m.id && r.created_at >= start).length } };
+    }
+    if ((mm = p.match(/^\/api\/payer\/([\w-]+)(?:\/simuler\/([\w-]+))?$/))) {
+      const c = db.customers.find((x) => x.pay_token === mm[1]); if (!c) throw new E(404, 'Lien de paiement invalide.');
+      const m = db.merchants.find((x) => x.id === c.merchant_id); const b = bal(c.id);
+      if (mm[2]) {
+        const pay = db.payments.find((x) => x.reference === mm[2] && x.customer_id === c.id); if (!pay) throw new E(404, 'Paiement introuvable.');
+        if (pay.status === 'en_attente') { pay.status = 'reussi'; db.tx.push({ id: id(), merchant_id: m.id, customer_id: c.id, type: 'paiement', amount: pay.amount, method: pay.provider, note: `Paiement en ligne ${pay.reference}`, created_at: now() }); save(); }
+        return { paiement: pay };
+      }
+      if (method === 'GET') return { boutique: m.shop_name, client: c.name, solde: Math.max(0, b), fournisseurs: PROVIDERS, simulation: true };
+      const a = amt(body.amount);
+      if (!PROVIDERS[body.provider]) throw new E(400, 'Choisissez un moyen de paiement.');
+      if (!a || a > b) throw new E(400, 'Montant invalide.');
+      const ref = 'ARD-' + rnd(); db.payments.push({ reference: ref, customer_id: c.id, provider: body.provider, amount: a, status: 'en_attente' }); save();
+      return { reference: ref, simulation: true };
+    }
+    throw new E(404, 'Introuvable');
+  }
+
+  return { handle, seed, reset: () => { mem = null; try { localStorage.removeItem(KEY); } catch {} } };
+})();
+
+// Ardoise – application du commerçant (vanilla JS, routage par #).
+const $app = document.getElementById('app');
+const state = { token: (()=>{try{return localStorage.getItem('ardoise_token')}catch{return null}})(), moi: null };
+
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fcfa = (n) => `${Math.round(n || 0).toLocaleString('fr-FR')} F`;
+const dateFr = (s) => new Date(s.replace(' ', 'T') + 'Z').toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const telAffiche = (p) => (p && p.startsWith('225') ? p.slice(3).replace(/(\d{2})(?=\d)/g, '$1 ') : p || '');
+const METHODES = { especes: 'Espèces', wave: 'Wave', orange: 'Orange Money', mtn: 'MTN MoMo', moov: 'Moov Money' };
+
+async function api(path, opts = {}) {
+  try { return JSON.parse(JSON.stringify(DEMO.handle(opts.method || 'GET', path, opts.body || {}, state.token))); }
+  catch (e) { if (e.status === 401 && state.token) { deconnecter(); } throw e; }
+}
+
+function deconnecter() { state.token = null; state.moi = null; try{localStorage.removeItem('ardoise_token')}catch{} go('#/connexion'); }
+
+function cadre(titre, { retour = false, nav = null } = {}) {
+  document.getElementById('entete').hidden = false;
+  document.getElementById('titre').textContent = titre;
+  document.getElementById('retour').hidden = !retour;
+  document.getElementById('nav').hidden = !nav;
+  document.querySelectorAll('nav.bas a').forEach((a) => a.classList.toggle('actif', a.dataset.r === nav));
+}
+document.getElementById('retour').onclick = () => back();
+
+function erreur(el, e) { el.innerHTML = `<div class="erreur">${esc(e.message || e)}</div>`; }
+
+// ---------- Écrans ----------
+const ecrans = {
+  async connexion() {
+    document.getElementById('entete').hidden = true; document.getElementById('nav').hidden = true;
+    let mode = 'connexion';
+    const rendre = () => {
+      $app.innerHTML = `
+        <div class="logo">📒</div>
+        <h1 class="centre" style="margin:8px 0 4px">Ardoise</h1>
+        <p class="centre gris" style="margin-top:0">Le cahier de crédit qui se fait payer tout seul.</p>
+        <form class="carte" id="f">
+          ${mode === 'inscription' ? `
+            <label for="shop">Nom de la boutique</label><input id="shop" required placeholder="Ex. Boutique Chez Awa">
+            <label for="owner">Votre nom (facultatif)</label><input id="owner" placeholder="Ex. Awa Koné">` : ''}
+          <label for="phone">Numéro de téléphone</label><input id="phone" type="tel" inputmode="tel" required placeholder="07 00 00 00 00">
+          <label for="pin">Code secret (4 chiffres)</label><input id="pin" type="password" inputmode="numeric" pattern="\\d{4}" maxlength="4" required placeholder="••••">
+          <button class="btn btn-vert">${mode === 'connexion' ? 'Se connecter' : 'Créer mon ardoise gratuite'}</button>
+          <div id="msg"></div>
+        </form>
+        <button class="btn btn-blanc" id="demo">Essayer avec la boutique de démonstration</button>
+        <button class="btn btn-lien" id="bascule">${mode === 'connexion' ? 'Pas encore de compte ? Créer un compte' : 'J\'ai déjà un compte'}</button>`;
+      document.getElementById('demo').onclick = async () => { const r = await api('/api/connexion', { method: 'POST', body: { phone: '0700000000', pin: '1234' } }); state.token = r.token; state.moi = r.commercant; try{localStorage.setItem('ardoise_token', r.token)}catch{} go('#/'); };
+      document.getElementById('bascule').onclick = () => { mode = mode === 'connexion' ? 'inscription' : 'connexion'; rendre(); };
+      document.getElementById('f').onsubmit = async (ev) => {
+        ev.preventDefault();
+        const v = (id) => document.getElementById(id)?.value;
+        try {
+          const r = await api(`/api/${mode}`, { method: 'POST', body: { shop_name: v('shop'), owner_name: v('owner'), phone: v('phone'), pin: v('pin') } });
+          state.token = r.token; state.moi = r.commercant; try{localStorage.setItem('ardoise_token', r.token)}catch{}
+          go('#/');
+        } catch (e) { erreur(document.getElementById('msg'), e); }
+      };
+    };
+    rendre();
+  },
+
+  async accueil() {
+    cadre(state.moi?.shop_name || 'Ardoise', { nav: 'accueil' });
+    const d = await api('/api/tableau-de-bord');
+    $app.innerHTML = `
+      <div class="carte">
+        <div class="gris">On vous doit</div>
+        <div class="gros rouge">${fcfa(d.total_du)}</div>
+        <div class="gris">${d.nb_debiteurs} client${d.nb_debiteurs > 1 ? 's' : ''} sur ${d.nb_clients} ont une dette</div>
+      </div>
+      <div class="grille">
+        <div class="carte"><div class="gris">Encaissé ce mois</div><div style="font-size:22px;font-weight:700" class="vert">${fcfa(d.mois.encaisse)}</div></div>
+        <div class="carte"><div class="gris">Crédits ce mois</div><div style="font-size:22px;font-weight:700">${fcfa(d.mois.credits)}</div></div>
+      </div>
+      <h2>Ceux qui doivent le plus</h2>
+      <div class="carte liste">${d.top_debiteurs.length ? d.top_debiteurs.map((c) => `
+        <a href="#/client/${c.id}"><span class="nom">${esc(c.name)}</span><span class="rouge">${fcfa(c.balance)}</span></a>`).join('')
+        : '<div class="vide">Personne ne vous doit rien. 🎉<br>Ajoutez un client pour commencer.</div>'}</div>
+      <p class="gris centre">${d.mois.relances} relance${d.mois.relances > 1 ? 's' : ''} envoyée${d.mois.relances > 1 ? 's' : ''} ce mois</p>
+      <a class="fab" href="#/nouveau-client" aria-label="Ajouter un client">+</a>`;
+  },
+
+  async clients() {
+    cadre('Mes clients', { nav: 'clients' });
+    $app.innerHTML = `<input id="q" type="search" placeholder="🔍 Chercher un client"><div class="carte liste" id="l" style="margin-top:12px"></div>
+      <a class="fab" href="#/nouveau-client" aria-label="Ajouter un client">+</a>`;
+    const charger = async () => {
+      const { clients } = await api(`/api/clients?q=${encodeURIComponent(document.getElementById('q').value)}`);
+      document.getElementById('l').innerHTML = clients.length ? clients.map((c) => `
+        <a href="#/client/${c.id}"><span><span class="nom">${esc(c.name)}</span><br><small class="gris">${esc(telAffiche(c.phone))}</small></span>
+        <span class="${c.balance > 0 ? 'rouge' : 'vert'}">${c.balance > 0 ? fcfa(c.balance) : 'À jour'}</span></a>`).join('')
+        : '<div class="vide">Aucun client pour l\'instant.</div>';
+    };
+    let t; document.getElementById('q').oninput = () => { clearTimeout(t); t = setTimeout(charger, 250); };
+    await charger();
+  },
+
+  async 'nouveau-client'() {
+    cadre('Nouveau client', { retour: true });
+    $app.innerHTML = `<form class="carte" id="f">
+      <label for="n">Nom du client</label><input id="n" required placeholder="Ex. Moussa le tailleur">
+      <label for="p">Numéro WhatsApp (pour les relances)</label><input id="p" type="tel" inputmode="tel" placeholder="07 00 00 00 00">
+      <label for="m">Il prend à crédit aujourd'hui ? (facultatif)</label><input id="m" inputmode="numeric" placeholder="Montant en FCFA">
+      <button class="btn btn-vert">Enregistrer</button><div id="msg"></div></form>`;
+    document.getElementById('f').onsubmit = async (ev) => {
+      ev.preventDefault();
+      try {
+        const { client } = await api('/api/clients', { method: 'POST', body: { name: document.getElementById('n').value, phone: document.getElementById('p').value } });
+        const m = document.getElementById('m').value.trim();
+        if (m) await api(`/api/clients/${client.id}/operations`, { method: 'POST', body: { type: 'credit', amount: m } });
+        go(`#/client/${client.id}`, true);
+      } catch (e) { erreur(document.getElementById('msg'), e); }
+    };
+  },
+
+  async client(id) {
+    const d = await api(`/api/clients/${id}`);
+    const c = d.client;
+    cadre(c.name, { retour: true });
+    let type = 'credit'; let methode = 'especes';
+    $app.innerHTML = `
+      <div class="carte centre">
+        <div class="gris">${c.balance > 0 ? 'Il vous doit' : c.balance < 0 ? 'Vous lui devez (avance)' : 'Compte à jour'}</div>
+        <div class="gros ${c.balance > 0 ? 'rouge' : 'vert'}">${fcfa(Math.abs(c.balance))}</div>
+        ${c.phone ? `<div class="gris">📞 ${esc(telAffiche(c.phone))}</div>` : '<div class="gris">Pas de numéro</div>'}
+        ${c.balance > 0 ? `<button class="btn btn-wa" id="relancer">💬 Relancer sur WhatsApp</button>` : ''}
+        <div id="msgR"></div>
+      </div>
+      <form class="carte" id="f">
+        <div class="onglets"><button type="button" data-t="credit" class="credit actif">➕ Il prend à crédit</button><button type="button" data-t="paiement" class="paiement">✅ Il rembourse</button></div>
+        <label for="m">Montant (FCFA)</label><input id="m" inputmode="numeric" required placeholder="0">
+        <div class="montants">${[500, 1000, 2000, 5000, 10000, 25000].map((v) => `<button type="button" data-v="${v}">${v.toLocaleString('fr-FR')}</button>`).join('')}</div>
+        <div id="meth" hidden><label>Payé par</label><select id="ms">${Object.entries(METHODES).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></div>
+        <label for="note">Note (facultatif)</label><input id="note" placeholder="Ex. 2 sacs de riz">
+        <button class="btn btn-rouge" id="ok">Enregistrer le crédit</button><div id="msg"></div>
+      </form>
+      <h2>Historique</h2>
+      <div class="carte">${d.operations.length ? d.operations.map((o) => `
+        <div class="op"><div><b class="${o.type === 'credit' ? 'rouge' : 'vert'}">${o.type === 'credit' ? '+ ' : '− '}${fcfa(o.amount)}</b>
+          <small>${o.type === 'credit' ? 'Crédit' : `Remboursement · ${METHODES[o.method] || ''}`}${o.note ? ` · ${esc(o.note)}` : ''}</small></div>
+          <div style="text-align:right"><small>${dateFr(o.created_at)}</small><button data-annuler="${o.id}">Annuler</button></div></div>`).join('')
+        : '<div class="vide">Aucune opération.</div>'}</div>
+      <details class="carte"><summary>Modifier le client</summary>
+        <label for="en">Nom</label><input id="en" value="${esc(c.name)}">
+        <label for="ep">Numéro WhatsApp</label><input id="ep" type="tel" value="${esc(telAffiche(c.phone))}">
+        <button class="btn btn-blanc" id="sauver">Enregistrer</button>
+        <button class="btn btn-lien" id="archiver">Retirer ce client de la liste</button>
+      </details>`;
+    const ok = document.getElementById('ok');
+    document.querySelectorAll('.onglets button').forEach((b) => b.onclick = () => {
+      type = b.dataset.t;
+      document.querySelectorAll('.onglets button').forEach((x) => x.classList.toggle('actif', x === b));
+      document.getElementById('meth').hidden = type !== 'paiement';
+      ok.className = `btn ${type === 'credit' ? 'btn-rouge' : 'btn-vert'}`;
+      ok.textContent = type === 'credit' ? 'Enregistrer le crédit' : 'Enregistrer le remboursement';
+    });
+    document.querySelectorAll('.montants button').forEach((b) => b.onclick = () => { document.getElementById('m').value = b.dataset.v; });
+    document.getElementById('f').onsubmit = async (ev) => {
+      ev.preventDefault(); methode = document.getElementById('ms').value;
+      try {
+        await api(`/api/clients/${id}/operations`, { method: 'POST', body: { type, amount: document.getElementById('m').value, method: methode, note: document.getElementById('note').value } });
+        route();
+      } catch (e) { erreur(document.getElementById('msg'), e); }
+    };
+    document.querySelectorAll('[data-annuler]').forEach((b) => b.onclick = async () => {
+      if (!(await ask('Annuler cette opération ?'))) return;
+      try { await api(`/api/operations/${b.dataset.annuler}`, { method: 'DELETE' }); route(); } catch (e) { toast(e.message); }
+    });
+    const rel = document.getElementById('relancer');
+    if (rel) rel.onclick = async () => {
+      try {
+        const r = await api(`/api/clients/${id}/relance`, { method: 'POST', body: { mode: 'lien' } });
+        document.getElementById('msgR').innerHTML = `<div class="info" style="text-align:left"><b>Message prêt à envoyer :</b><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:8px 0">${esc(r.message)}</pre>
+          <a class="btn btn-wa" href="${esc(r.lien_whatsapp)}" target="_blank" rel="noopener">Ouvrir WhatsApp</a>
+          <button class="btn btn-blanc" id="voirPayer">Voir la page de paiement du client</button></div>`;
+        document.getElementById('voirPayer').onclick = () => go('#/payer/' + r.pay_token);
+      } catch (e) { erreur(document.getElementById('msgR'), e); }
+    };
+    document.getElementById('sauver').onclick = async () => {
+      try { await api(`/api/clients/${id}`, { method: 'PATCH', body: { name: document.getElementById('en').value, phone: document.getElementById('ep').value } }); route(); } catch (e) { toast(e.message); }
+    };
+    document.getElementById('archiver').onclick = async () => {
+      if (!(await ask('Retirer ce client de la liste ? Son historique est conservé.'))) return;
+      await api(`/api/clients/${id}`, { method: 'PATCH', body: { archived: true } }); go('#/clients', true);
+    };
+  },
+
+  async reglages() {
+    cadre('Réglages', { nav: 'reglages' });
+    const { commercant: m } = await api('/api/moi'); state.moi = m;
+    $app.innerHTML = `
+      <form class="carte" id="f">
+        <label for="s">Nom de la boutique</label><input id="s" value="${esc(m.shop_name)}">
+        <label for="w">Votre numéro Wave (pour recevoir)</label><input id="w" type="tel" value="${esc(telAffiche(m.wave_number))}">
+        <label for="o">Votre numéro Orange Money</label><input id="o" type="tel" value="${esc(telAffiche(m.om_number))}">
+        <div class="switch" style="margin-top:18px"><label for="a" style="margin:0">Relances automatiques chaque semaine</label><input type="checkbox" id="a" ${m.auto_reminders ? 'checked' : ''}></div>
+        <button class="btn btn-vert">Enregistrer</button><div id="msg"></div>
+      </form>
+      <div class="carte"><b>Formule ${m.plan === 'gratuit' ? 'gratuite' : 'Pro'}</b><br>
+        <span class="gris">${m.plan === 'gratuit' ? `Jusqu'à ${m.free_limit} clients. La formule Pro (clients illimités, relances automatiques) arrive bientôt.` : 'Clients illimités.'}</span></div>
+      <div class="carte gris">Compte : ${esc(telAffiche(m.phone))}</div>
+      <button class="btn btn-blanc" id="dec">Se déconnecter</button><button class="btn btn-lien" id="raz">Effacer les données de la démo</button>`;
+    document.getElementById('raz').onclick = async () => { if (!(await ask('Effacer toutes les données de la démo ?'))) return; DEMO.reset(); deconnecter(); };
+    document.getElementById('f').onsubmit = async (ev) => {
+      ev.preventDefault();
+      try {
+        const r = await api('/api/moi', { method: 'PATCH', body: { shop_name: document.getElementById('s').value, wave_number: document.getElementById('w').value, om_number: document.getElementById('o').value, auto_reminders: document.getElementById('a').checked } });
+        state.moi = r.commercant; document.getElementById('msg').innerHTML = '<div class="info">C\'est enregistré.</div>';
+      } catch (e) { erreur(document.getElementById('msg'), e); }
+    };
+    document.getElementById('dec').onclick = async () => { await api('/api/deconnexion', { method: 'POST' }).catch(() => {}); deconnecter(); };
+  },
+};
+
+async function route() {
+  const [, nom = '', param] = cur.split('/');
+  if (nom === 'payer') { await ecrans.payer(param); window.scrollTo(0, 0); return; }
+  if (!state.token && nom !== 'connexion') { cur = '#/connexion'; return route(); }
+  const ecran = ecrans[nom || 'accueil'] || ecrans.accueil;
+  try {
+    if (state.token && !state.moi && nom !== 'connexion') state.moi = (await api('/api/moi')).commercant;
+    await ecran(param);
+  } catch (e) { erreur($app, e); }
+  window.scrollTo(0, 0);
+}
+
+let cur = '#/'; const pile = [];
+function go(h, remplacer) { if (!remplacer && cur !== h) pile.push(cur); cur = h; route(); }
+function back() { cur = pile.pop() || '#/'; route(); }
+document.addEventListener('click', (e) => { const a = e.target.closest('a[href^="#/"]'); if (a) { e.preventDefault(); go(a.getAttribute('href')); } });
+function toast(msg) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 3500); }
+function ask(msg) { return new Promise((res) => { const d = document.createElement('div'); d.className = 'voile';
+  d.innerHTML = '<div class="carte boite"><p></p><div class="deux"><button class="btn btn-blanc" data-r="0">Non</button><button class="btn btn-vert" data-r="1">Oui</button></div></div>';
+  d.querySelector('p').textContent = msg; d.onclick = (e) => { const b = e.target.closest('[data-r]'); if (b || e.target === d) { d.remove(); res(b?.dataset.r === '1'); } }; document.body.appendChild(d); }); }
+ecrans.payer = async (t) => {
+  document.getElementById('nav').hidden = true;
+  cadre('Page vue par le client', { retour: true }); document.getElementById('nav').hidden = true;
+  const d = await api('/api/payer/' + t).catch((e) => { erreur($app, e); return null; }); if (!d) return;
+  if (d.solde <= 0) { $app.innerHTML = `<div class="carte centre"><div class="gros vert">✅</div><p>Bonjour ${esc(d.client)}, votre ardoise chez <b>${esc(d.boutique)}</b> est à jour. Merci !</p></div>`; return; }
+  let choix = null;
+  $app.innerHTML = `<p class="gris centre" style="font-size:14px">Voici ce que voit le client en cliquant sur le lien du message.</p>
+    <div class="carte centre"><div class="gris">Bonjour ${esc(d.client)}, vous devez à ${esc(d.boutique)}</div><div class="gros rouge">${fcfa(d.solde)}</div></div>
+    <div class="carte"><label>Choisissez votre moyen de paiement</label>
+      <div class="fournisseurs">${Object.entries(d.fournisseurs).map(([k, f]) => `<button data-k="${k}" style="color:${f.color}">${f.label}</button>`).join('')}</div>
+      <label for="mp">Montant à payer</label><input id="mp" inputmode="numeric" value="${d.solde}">
+      <button class="btn btn-vert" id="go">Payer</button><div id="msg"></div>
+      <p class="gris" style="font-size:13px">Démonstration : aucun argent réel n'est débité.</p></div>`;
+  document.querySelectorAll('[data-k]').forEach((b) => b.onclick = () => { choix = b.dataset.k; document.querySelectorAll('[data-k]').forEach((x) => { x.classList.toggle('actif', x === b); x.style.borderColor = x === b ? x.style.color : ''; }); });
+  document.getElementById('go').onclick = async () => {
+    try {
+      if (!choix) throw new Error('Choisissez Wave, Orange Money, MTN ou Moov.');
+      const r = await api('/api/payer/' + t, { method: 'POST', body: { provider: choix, amount: document.getElementById('mp').value } });
+      $app.innerHTML = `<div class="carte centre"><p><b>Validation ${esc(d.fournisseurs[choix].label)}</b></p><p class="gris">En vrai, le client confirme ici avec son code secret mobile money.</p>
+        <button class="btn btn-vert" id="ok">Simuler un paiement réussi</button></div>`;
+      document.getElementById('ok').onclick = async () => {
+        const p = await api('/api/payer/' + t + '/simuler/' + r.reference, { method: 'POST' });
+        $app.innerHTML = `<div class="carte centre"><div class="gros vert">✅</div><p>Paiement de <b>${fcfa(p.paiement.amount)}</b> reçu par ${esc(d.boutique)}.</p><p class="gris">L'ardoise du client est mise à jour automatiquement.</p>
+          ${state.token ? '<button class="btn btn-vert" id="ret">Retour à la boutique</button>' : ''}</div>`;
+        const ret = document.getElementById('ret'); if (ret) ret.onclick = () => back();
+      };
+    } catch (e) { erreur(document.getElementById('msg'), e); }
+  };
+};
+
+DEMO.seed();
+route();
+
+}
+</script>
+</body>
+</html>
